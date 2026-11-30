@@ -26,7 +26,7 @@
 
 .brand img {
   display: block;
-  width: clamp(100px, 9.4vw, 142px);
+  width: clamp(40px, 4vw, 54px);
   height: auto;
 }
 
@@ -206,7 +206,6 @@
     padding: 3px 5px 3px 14px;
   }
 
-  .brand img { width: clamp(94px, 24vw, 120px); }
   .booking { display: none; }
 
   .menuToggle {
