@@ -127,14 +127,19 @@
 .skin-guide,
 .treatment-process {
   padding: clamp(56px, 8vw, 110px) 8vw;
+}
+
+.treatment-process {
   background: var(--rose-surface);
 }
 
 .skin-guide {
+  --skin-guide-soft-text: #ffe0eb;
   scroll-margin-top: 90px;
 }
 
 .skin-guide > h2 {
+  color: #fff;
   font-size: clamp(42px, 6vw, 82px);
   font-weight: 400;
   letter-spacing: -.045em;
@@ -143,7 +148,7 @@
 }
 
 .skin-guide > h2 em {
-  color: var(--berry);
+  color: var(--skin-guide-soft-text);
 }
 
 .skin-guide p,
@@ -152,6 +157,10 @@
   font-size: 1rem;
   line-height: 1.7;
   max-width: 62ch;
+}
+
+.skin-guide > p {
+  color: var(--skin-guide-soft-text);
 }
 
 .skin-guide-grid,
