@@ -2008,6 +2008,10 @@
   color: #606060;
 }
 
+.treatment-directory-intro .text-link {
+  border-bottom: 0;
+}
+
 .treatment-directory-count {
   display: inline-block;
 
