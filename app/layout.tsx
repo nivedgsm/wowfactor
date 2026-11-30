@@ -3,6 +3,7 @@ import './globals.css';
 import './treatments/treatment-pages.css';
 import './site-refresh.css';
 import './site-motion.css';
+import 'lenis/dist/lenis.css';
 import SiteMotion from './components/layout/SiteMotion';
 
 export const metadata: Metadata = {

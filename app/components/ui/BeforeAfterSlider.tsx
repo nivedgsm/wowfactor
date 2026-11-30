@@ -17,6 +17,8 @@ const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
 export default function BeforeAfterSlider() {
   const [value, setValue] = useState(52);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const dragValue = useRef(value);
   const handleRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
   const frame = useRef<number | null>(null);
@@ -30,7 +32,9 @@ export default function BeforeAfterSlider() {
   useEffect(() => cancelFrame, []);
 
   function updatePosition(clientX: number, gesture: Drag) {
-    setValue(clamp((clientX - gesture.left - gesture.grabOffset) / gesture.width * 100));
+    const nextValue = clamp((clientX - gesture.left - gesture.grabOffset) / gesture.width * 100);
+    dragValue.current = nextValue;
+    surfaceRef.current?.style.setProperty('--ba-position', `${nextValue}%`);
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
@@ -48,6 +52,7 @@ export default function BeforeAfterSlider() {
       grabOffset: onHandle ? event.clientX - (left + width * value / 100) : 0,
       engaged: event.pointerType === 'mouse',
     };
+    dragValue.current = value;
     drag.current = gesture;
     event.currentTarget.setPointerCapture(event.pointerId);
 
@@ -64,7 +69,7 @@ export default function BeforeAfterSlider() {
     if (!gesture.engaged) {
       const deltaX = Math.abs(event.clientX - gesture.startX);
       const deltaY = Math.abs(event.clientY - gesture.startY);
-      if (deltaX < 6 || deltaX <= deltaY) return;
+      if (deltaX < 3 || deltaX <= deltaY) return;
       gesture.engaged = true;
     }
 
@@ -86,6 +91,7 @@ export default function BeforeAfterSlider() {
     if (event.type === 'pointerup' && (gesture.engaged || isTap)) {
       updatePosition(event.clientX, gesture);
     }
+    setValue(dragValue.current);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -115,6 +121,7 @@ export default function BeforeAfterSlider() {
 
   return (
     <div
+      ref={surfaceRef}
       className={`before-after ${styles.surface}`}
       style={{ '--ba-position': `${value}%` } as CSSProperties}
       onPointerDown={startDrag}

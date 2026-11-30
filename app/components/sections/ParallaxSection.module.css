@@ -107,8 +107,22 @@
 .booking:hover { background-color: #4e1629d9; }
 .booking:focus-visible { outline: 2px solid #fff8f6; outline-offset: 5px; }
 
-@media (min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .image { background-attachment: scroll, fixed; }
+@supports (animation-timeline: view()) {
+  @media (min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .section { view-timeline-name: --parallax-section; }
+
+    .image {
+      inset-block: -8%;
+      animation: parallax-drift linear both;
+      animation-timeline: --parallax-section;
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes parallax-drift {
+  from { transform: translateY(-6%); }
+  to { transform: translateY(6%); }
 }
 
 @media (max-width: 1024px) {

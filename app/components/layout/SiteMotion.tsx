@@ -1,11 +1,37 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
+import Lenis from 'lenis';
 import { MotionConfig } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 
 export default function SiteMotion({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let scroller: Lenis | undefined;
+
+    function updateScroller() {
+      scroller?.destroy();
+      scroller = reducedMotion.matches ? undefined : new Lenis({
+        duration: 1.25,
+        easing: (progress) => Math.min(1, 1.001 - Math.pow(2, -10 * progress)),
+        smoothWheel: true,
+        touchMultiplier: 1.5,
+        autoRaf: true,
+        allowNestedScroll: true,
+        prevent: (element) => Boolean(element.closest('[aria-modal="true"]')),
+      });
+    }
+
+    updateScroller();
+    reducedMotion.addEventListener('change', updateScroller);
+    return () => {
+      reducedMotion.removeEventListener('change', updateScroller);
+      scroller?.destroy();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

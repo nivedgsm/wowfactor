@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
 import Navbar from './layout/Navbar';
 import Footer from './layout/Footer';
 import BookingModal from './ui/BookingModal';
@@ -24,15 +23,12 @@ import type { InstagramReel } from '@/app/data/instagramReels';
 
 export default function HomePage({ reels }: { reels: InstagramReel[] }) {
   const [bookingOpen, setBookingOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const progress = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
   const openBooking = () => setBookingOpen(true);
   const closeBooking = () => setBookingOpen(false);
 
   return (
     <main id="top">
-      <motion.div className="scroll-progress" style={{ scaleX: progress }} />
       <Navbar onBook={openBooking} />
       <HeroSection onBook={openBooking} />
 

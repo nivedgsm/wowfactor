@@ -20,7 +20,15 @@
 .handle {
   pointer-events: auto;
   cursor: ew-resize;
-  touch-action: inherit;
+  touch-action: pinch-zoom;
+}
+
+@media (pointer: coarse) {
+  .handle::after {
+    position: absolute;
+    inset: -10px;
+    content: '';
+  }
 }
 
 .handle:focus-visible {
