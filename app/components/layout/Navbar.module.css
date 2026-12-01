@@ -30,6 +30,10 @@
   height: auto;
 }
 
+@media (width > 900px) {
+  .brand img { width: clamp(128px, 12vw, 168px); }
+}
+
 .links,
 .controls {
   display: flex;

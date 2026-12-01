@@ -47,7 +47,10 @@ export default function Navbar({ onBook }: NavbarProps) {
     }}>
       <nav aria-label="Main navigation" className={styles.bar}>
         <Link className={styles.brand} href="/" onClick={closeMenu}>
-          <Image src="/favicon.png" alt="Wow Factor home" width={192} height={192} />
+          <picture>
+            <source media="(width > 900px)" srcSet="/images/logo-pink.png" width={3092} height={934} />
+            <Image src="/favicon.png" alt="Wow Factor home" width={192} height={192} />
+          </picture>
         </Link>
 
         <div className={styles.links}>{pageLinks}</div>
