@@ -386,7 +386,7 @@ export default function BookingModal({
                     </span>
 
                     <strong>
-                      Chat with us ↗
+                      Chat with us <Arrow />
                     </strong>
                   </a>
 

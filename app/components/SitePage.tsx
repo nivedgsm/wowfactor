@@ -347,7 +347,7 @@ function ExpertsSection({
               </div>
 
               <span className="founder-arrow" aria-hidden="true">
-                ↗
+                <Arrow />
               </span>
             </div>
           </motion.article>
@@ -375,7 +375,7 @@ function ExpertsSection({
           onClick={onBook}
         >
           Meet our team
-          <span>↗</span>
+          <Arrow />
         </button>
       </div>
 

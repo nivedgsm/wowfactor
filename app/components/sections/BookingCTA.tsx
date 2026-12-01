@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Arrow from '../ui/Arrow';
 
 type Props = {
   onBook: () => void;
@@ -88,9 +89,7 @@ export default function BookingCTA({ onBook }: Props) {
             <span className="booking-circle-inner">
               <span>BOOK</span>
               <span>NOW</span>
-              <span className="booking-circle-arrow">
-                ↗
-              </span>
+              <Arrow className="booking-circle-arrow" />
             </span>
           </motion.button>
 

@@ -1,6 +1,6 @@
-export default function Arrow() {
+export default function Arrow({ className }: { className?: string } = {}) {
   return (
-    <span className="arrow" aria-hidden="true">
+    <span className={className ? `arrow ${className}` : 'arrow'} aria-hidden="true">
       <svg
         viewBox="0 0 20 20"
         fill="none"

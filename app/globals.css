@@ -1757,16 +1757,10 @@
    ARROW
 ========================================================= */
 
-.booking-circle-arrow {
+.booking-circle .booking-circle-arrow {
   margin-top: 18px;
-
-  font-family: Arial, sans-serif !important;
-
-  font-size: 35px !important;
-
-  line-height: 1 !important;
-
-  letter-spacing: 0 !important;
+  width: 35px;
+  height: 35px;
 
   transition:
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1895,9 +1889,9 @@
     font-size: 15px;
   }
 
-  .booking-circle-arrow {
-    font-size: 29px !important;
-
+  .booking-circle .booking-circle-arrow {
+    width: 29px;
+    height: 29px;
     margin-top: 13px;
   }
 

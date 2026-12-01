@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useId, useRef, useState } from 'react';
 import styles from './AwardsSection.module.css';
 
@@ -77,21 +76,37 @@ const awards: Award[] = [
   },
 ];
 
+function awardScrollPosition(viewport: HTMLDivElement, index: number) {
+  const cardWidth = viewport.children[index].getBoundingClientRect().width;
+  const centeredPosition = cardWidth * (index + 0.5) - viewport.clientWidth / 2;
+  return Math.max(0, Math.min(centeredPosition, viewport.scrollWidth - viewport.clientWidth));
+}
+
 function awardIndex(index: number) {
   return (index + awards.length) % awards.length;
 }
 
 export default function AwardsSection() {
   const headingId = useId();
-  const reduceMotion = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const selectedAward = awards[active];
 
-  function move(direction: number) {
+  function showAward(index: number) {
+    const viewport = track.current;
+    if (!viewport || index === active) return;
+
+    viewport.scrollTo({
+      left: awardScrollPosition(viewport, index),
+      behavior: Math.abs(index - active) === 1 ? 'auto' : 'instant',
+    });
+    setActive(index);
     setPhotoIndex(0);
-    setActive((current) => awardIndex(current + direction));
+  }
+
+  function move(direction: number) {
+    showAward(awardIndex(active + direction));
   }
 
   return (
@@ -121,61 +136,45 @@ export default function AwardsSection() {
             </button>
 
             <div
+              ref={track}
               className={styles.cards}
-              onTouchStart={(event) => {
-                const touch = event.touches[0];
-                touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-              }}
-              onTouchCancel={() => { touchStart.current = null; }}
-              onTouchEnd={(event) => {
-                const start = touchStart.current;
-                touchStart.current = null;
-                if (!start) return;
-                const touch = event.changedTouches[0];
-                const deltaX = touch.clientX - start.x;
-                const deltaY = touch.clientY - start.y;
-                if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-                  move(deltaX < 0 ? 1 : -1);
-                }
+              data-lenis-prevent-horizontal
+              onScrollEnd={(event) => {
+                const viewport = event.currentTarget;
+                const { scrollLeft, scrollWidth, clientWidth } = viewport;
+                if (Math.abs(scrollLeft - awardScrollPosition(viewport, active)) < 1) return;
+
+                const cardWidth = viewport.children[0].getBoundingClientRect().width;
+                const middleIndex = Math.floor((scrollLeft + clientWidth / 2) / cardWidth);
+                const index = scrollLeft < 1 ? 0
+                  : scrollWidth - clientWidth - scrollLeft < 1 ? awards.length - 1
+                  : middleIndex;
+                setActive(index);
+                setPhotoIndex(0);
               }}
             >
-              {[-2, -1, 0, 1, 2].map((offset) => {
-                const award = awards[awardIndex(active + offset)];
-                const photo = award.photos[offset === 0 ? photoIndex : 0];
-                const distance = Math.abs(offset);
+              {awards.map((award, index) => {
+                const photo = award.photos[index === active ? photoIndex : 0];
 
                 return (
-                  <motion.article
+                  <article
                     key={award.title}
                     className={styles.card}
-                    aria-hidden={offset !== 0 ? true : undefined}
-                    initial={false}
-                    transformTemplate={({ x, y, rotate, scale }) =>
-                      `translateX(calc(${x} * var(--award-spacing))) translateY(${y}) rotate(${rotate}) scale(${scale})`
-                    }
-                    animate={{
-                      x: `${offset * 104}%`,
-                      y: `${distance * distance * 8}px`,
-                      rotate: `${offset * 7}deg`,
-                      scale: 1 - distance * 0.09,
-                      filter: offset === 0 ? 'blur(0px)' : 'blur(2.5px)',
-                      opacity: 1 - distance * 0.18,
-                    }}
-                    transition={reduceMotion ? { duration: 0 } : { duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ zIndex: 3 - distance }}
+                    aria-hidden={index !== active}
                   >
                     <div className={styles.art}>
                       <Image
                         src={`/images/awards/${photo.file}.webp`}
                         alt={photo.alt}
                         fill
-                        sizes="(max-width: 640px) 50vw, 19vw"
+                        draggable={false}
+                        sizes="(max-width: 640px) 66vw, (max-width: 960px) 30vw, 22vw"
                       />
                     </div>
                     <h3>{award.title}</h3>
                     <p className={styles.detail}>{award.detail}</p>
                     {award.year && <span className={styles.year}>{award.year}</span>}
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
@@ -192,10 +191,7 @@ export default function AwardsSection() {
                 type="button"
                 aria-label={award.year ? `${award.title}, ${award.year}` : award.title}
                 aria-current={index === active ? 'true' : undefined}
-                onClick={() => {
-                  setPhotoIndex(0);
-                  setActive(index);
-                }}
+                onClick={() => showAward(index)}
               />
             ))}
           </div>
